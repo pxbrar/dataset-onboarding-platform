@@ -10,7 +10,7 @@ It is a learning project, modelled on the work of a data marketplace team: takin
 |---|---|
 | Tests | 44 pass on my machine and on GitHub on every push (Spark 4.3). A second GitHub job reviews the contracts without Spark |
 | Example datasets | Four contracts, run end to end on invented sample files in the publishers' real layouts |
-| Run in Databricks | Not yet |
+| Run in Databricks | Yes, on the sample, 31 December 2026: Free Edition, serverless compute. The bundle deployed, `onboarding_setup` and `onboarding_daily` ran green (batch, stream, catalog: 2 minutes 52 seconds), and the report is identical to the local run, all 27 lines after the catalog name |
 | Real files | Not yet loaded. The download script is tested against stand-in replies only. The three real layouts were written from the assistant's knowledge of the publishers' formats and are not yet confirmed against real files |
 | Streaming | The stream path reads a replayed feed of sample events, not a live one |
 
@@ -106,7 +106,7 @@ src/onboard/      contract.py   validate a contract, compare two versions (no Sp
 notebooks/        thin wrappers the Databricks jobs run
 resources/        two jobs: onboarding_setup (once per catalog) and onboarding_daily (batch, stream, catalog)
 scripts/          draft_contract.py, check_contracts.py, build_docs.py, download.py, run_local.py
-docs/             products/ (generated data dictionaries), decisions.md
+docs/             products/ (generated data dictionaries), decisions.md, runs/ (reports from Databricks runs)
 tests/            44 tests
 ```
 
@@ -124,7 +124,14 @@ The tests use local stand-ins for two Databricks features: a plain Spark file st
 
 ## Run it in Databricks
 
-Not yet done. The plan, for Free Edition: create a catalog named `onboarding_sample`, clone this repository as a Git folder, deploy the bundle, run `onboarding_setup` and then `onboarding_daily`. The last task prints a plain-text report to compare with `python scripts/run_local.py`. Real files go in a second catalog, `onboarding`, with `data` set to `real`.
+Done for the sample on 31 December 2026, in Free Edition:
+
+1. Create a catalog named `onboarding_sample`.
+2. Clone this repository as a Git folder and deploy the bundle (Deploy on the Git folder).
+3. Run the `onboarding_setup` job, then `onboarding_daily`.
+4. The last task prints a plain-text report. It matched `python scripts/run_local.py` line for line: the same rows in bronze, quarantined and published for all four datasets, the same nine rule failures, the same schema change, and the same 43 versions of 41 tickers. The Databricks output is in [docs/runs](docs/runs).
+
+Real files go in a second catalog, `onboarding`, with `data` set to `real`. That run is still to do.
 
 ## Limits
 
@@ -135,4 +142,4 @@ Not yet done. The plan, for Free Edition: create a catalog named `onboarding_sam
 
 ## How it was built
 
-I planned this project with an AI coding assistant (Claude) and approved the design. The platform code, the sample data generator and the tests were written by the assistant. Running it in Databricks and loading real files are mine to do, and this section will say what I did once that is done.
+I planned this project with an AI coding assistant (Claude) and approved the design. The platform code, the sample data generator and the tests were written by the assistant. On 31 December 2026 I set it up in Databricks, deployed the jobs and ran them on the sample, and sent back the report, which the assistant compared with its local run. Loading real files is still to do.

@@ -1,0 +1,31 @@
+# Output of the catalog task of the onboarding_daily job, Databricks Free Edition, 31 December 2026, catalog onboarding_sample, data sample.
+# Copied from the task output as printed.
+
+DATASET ONBOARDING PLATFORM, catalog onboarding_sample
+edgar_daily_index (contract v1, batch, append): published
+  bronze 302, quarantined 2, published 300; rules 8 checked, 6 with failures; newest 2026-12-30, fresh
+    quarantined 1: cik_present,company_name_present,form_type_present,date_filed_present,file_name_present
+    quarantined 1: date_filed_is_date
+edgar_filing_events (contract v1, stream, upsert): published
+  bronze 204, quarantined 1, published 201; rules 8 checked, 1 with failures; newest None, not tracked
+    quarantined 1: accession_number_present
+sec_company_tickers (contract v1, batch, history): published
+  bronze 121, quarantined 1, published 43; rules 6 checked, 1 with failures; newest 2026-12-30, fresh
+    quarantined 1: cik_is_long
+treasury_yield_curve (contract v2, batch, upsert): published
+  bronze 45, quarantined 1, published 43; rules 46 checked, 1 with failures; newest 2026-12-31, fresh
+    quarantined 1: yield_5y_at_most_30
+rules with failures in the newest run of each dataset: 9
+  fail edgar_daily_index.cik_present: 1 of 302
+  fail edgar_daily_index.company_name_present: 1 of 302
+  fail edgar_daily_index.date_filed_is_date: 1 of 302
+  fail edgar_daily_index.date_filed_present: 1 of 302
+  fail edgar_daily_index.file_name_present: 1 of 302
+  fail edgar_daily_index.form_type_present: 1 of 302
+  fail edgar_filing_events.accession_number_present: 1 of 204
+  fail sec_company_tickers.cik_is_long: 1 of 121
+  fail treasury_yield_curve.yield_5y_at_most_30: 1 of 45
+schema changes seen: 1
+  treasury_yield_curve: missing_field '1.5 Month' in 1 file(s)
+files loaded: edgar_daily_index 2 in 1 run(s); sec_company_tickers 3 in 1 run(s); treasury_yield_curve 3 in 1 run(s)
+sec_company_tickers history: 43 versions of 41 tickers, 41 current
