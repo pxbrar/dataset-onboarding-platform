@@ -75,6 +75,8 @@ def onboard(spark, env: Env, contract: dict, as_of: dt.date | None = None, run_i
         return {**entry, "status": "empty", "reason": "no files have arrived yet"}
 
     bronze = spark.table(bronze_table)
+    if bronze.limit(1).count() == 0:
+        return {**entry, "status": "empty", "reason": "no records have arrived yet", "rows_in_bronze": 0}
     silver_table = env.table(f"silver.{name}")
     conform.conformed(bronze, contract).write.mode("overwrite").option("overwriteSchema", "true").saveAsTable(silver_table)
     silver = spark.table(silver_table)

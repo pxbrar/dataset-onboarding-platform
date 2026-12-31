@@ -8,10 +8,10 @@ It is a learning project, modelled on the work of a data marketplace team: takin
 
 | | |
 |---|---|
-| Tests | 44 pass on my machine and on GitHub on every push (Spark 4.3). A second GitHub job reviews the contracts without Spark |
+| Tests | 45 pass on my machine and on GitHub on every push (Spark 4.3). A second GitHub job reviews the contracts without Spark |
 | Example datasets | Four contracts, run end to end on invented sample files in the publishers' real layouts |
 | Run in Databricks | Yes, on the sample, 31 December 2026: Free Edition, serverless compute. The bundle deployed, `onboarding_setup` and `onboarding_daily` ran green (batch, stream, catalog: 2 minutes 52 seconds), and the report is identical to the local run, all 27 lines after the catalog name |
-| Real files | Not yet loaded. The download script is tested against stand-in replies only. The three real layouts were written from the assistant's knowledge of the publishers' formats and are not yet confirmed against real files |
+| Real files | Downloaded on 31 December 2026 with `scripts/download.py`: 22 files from the SEC and the Treasury, none failed. The three contracts read the real layouts unchanged; the first lines of each real file are now a test. The full real run in Databricks is still to do |
 | Streaming | The stream path reads a replayed feed of sample events, not a live one |
 
 ## What it does for each contract
@@ -91,6 +91,7 @@ All four publishers are U.S. government bodies and their data is public domain. 
 - **Reruns**: a second run loads nothing and changes nothing; a new file loads only itself; a file re-sent with different contents is loaded again and its rows win.
 - **The hold**: too many bad rows leave the last good table untouched and turn the gate red; a file missing a required field is refused before anything is loaded.
 - **Late data**: an event that arrives two hours late is still published.
+- **Real layouts**: the first lines of the real SEC and Treasury files are read with nothing quarantined, and a feed with no data yet is reported as empty, not as a failure.
 - **Documentation**: the data dictionaries in `docs/products` must match the contracts.
 
 ## Layout
@@ -107,7 +108,7 @@ notebooks/        thin wrappers the Databricks jobs run
 resources/        two jobs: onboarding_setup (once per catalog) and onboarding_daily (batch, stream, catalog)
 scripts/          draft_contract.py, check_contracts.py, build_docs.py, download.py, run_local.py
 docs/             products/ (generated data dictionaries), decisions.md, runs/ (reports from Databricks runs)
-tests/            44 tests
+tests/            45 tests
 ```
 
 ## Run it on your own machine
