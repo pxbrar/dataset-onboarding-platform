@@ -8,7 +8,7 @@ It is a learning project, modelled on the work of a data marketplace team: takin
 
 | | |
 |---|---|
-| Tests | 44 pass on local Spark 4.3 |
+| Tests | 44 pass on my machine and on GitHub on every push (Spark 4.3). A second GitHub job reviews the contracts without Spark |
 | Example datasets | Four contracts, run end to end on invented sample files in the publishers' real layouts |
 | Run in Databricks | Not yet |
 | Real files | Not yet loaded. The download script is tested against stand-in replies only. The three real layouts were written from the assistant's knowledge of the publishers' formats and are not yet confirmed against real files |
