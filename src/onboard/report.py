@@ -22,6 +22,13 @@ def summary(spark, env: Env) -> str:
             f"rules {e['rules_checked']} checked, {e['rules_with_failures']} with failures; "
             f"newest {e['newest_value']}, {e['freshness']}"
         )
+        silver = env.table(f"silver.{e['dataset']}")
+        if e["status"] == "published" and e["write"] in {"append", "upsert"} and readers.table_exists(spark, silver):
+            passed = spark.table(silver).where(F.col("failed_rules") == "").count()
+            folded = passed - e["rows_published"]
+            if folded:
+                what = "identical rows kept once" if e["write"] == "append" else "rows replaced by a later version of the same key"
+                out.append(f"    {folded} {what}")
         quarantine = env.table(f"ops.quarantine_{e['dataset']}")
         if readers.table_exists(spark, quarantine):
             for r in spark.table(quarantine).groupBy("failed_rules").count().orderBy(F.col("count").desc(), "failed_rules").limit(8).collect():

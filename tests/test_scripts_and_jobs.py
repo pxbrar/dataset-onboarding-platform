@@ -115,6 +115,7 @@ def test_plain_text_report_of_the_sample(spark, sample_run):
         "  bronze 45, quarantined 1, published 43;",
         "edgar_filing_events (contract v1, stream, upsert): published",
         "    quarantined 1: yield_5y_at_most_30",
+        "    1 rows replaced by a later version of the same key",
         "  treasury_yield_curve: missing_field '1.5 Month' in 1 file(s)",
         "files loaded: edgar_daily_index 2 in 1 run(s); sec_company_tickers 3 in 1 run(s); treasury_yield_curve 3 in 1 run(s)",
         "sec_company_tickers history: 43 versions of 41 tickers, 41 current",

@@ -1,0 +1,16 @@
+# Output of the catalog task of the onboarding_daily job, Databricks Free Edition, 31 December 2026, catalog onboarding, data real.
+# Copied from the task output as printed. Files: SEC ticker list (31 December 2026), EDGAR daily index for 20 business days
+# of December 2026, U.S. Treasury par yield curve for 2026.
+
+DATASET ONBOARDING PLATFORM, catalog onboarding
+edgar_daily_index (contract v1, batch, append): published
+  bronze 88089, quarantined 0, published 86793; rules 8 checked, 0 with failures; newest 2026-12-30, fresh
+edgar_filing_events (contract v1, stream, upsert): empty because no records have arrived yet
+  bronze 0, quarantined None, published None; rules 0 checked, 0 with failures; newest None, not tracked
+sec_company_tickers (contract v1, batch, history): published
+  bronze 9390, quarantined 0, published 9390; rules 6 checked, 0 with failures; newest 2026-12-31, fresh
+treasury_yield_curve (contract v2, batch, upsert): published
+  bronze 250, quarantined 0, published 250; rules 46 checked, 0 with failures; newest 2026-12-31, fresh
+rules with failures in the newest run of each dataset: 0
+files loaded: edgar_daily_index 20 in 1 run(s); sec_company_tickers 1 in 1 run(s); treasury_yield_curve 1 in 1 run(s)
+sec_company_tickers history: 9390 versions of 9390 tickers, 9390 current

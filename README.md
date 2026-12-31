@@ -11,7 +11,7 @@ It is a learning project, modelled on the work of a data marketplace team: takin
 | Tests | 45 pass on my machine and on GitHub on every push (Spark 4.3). A second GitHub job reviews the contracts without Spark |
 | Example datasets | Four contracts, run end to end on invented sample files in the publishers' real layouts |
 | Run in Databricks | Yes, on the sample, 31 December 2026: Free Edition, serverless compute. The bundle deployed, `onboarding_setup` and `onboarding_daily` ran green (batch, stream, catalog: 2 minutes 52 seconds), and the report is identical to the local run, all 27 lines after the catalog name |
-| Real files | Downloaded on 31 December 2026 with `scripts/download.py`: 22 files from the SEC and the Treasury, none failed. The three contracts read the real layouts unchanged; the first lines of each real file are now a test. The full real run in Databricks is still to do |
+| Real files | Downloaded with `scripts/download.py` and run in Databricks on 31 December 2026: 22 files from the SEC and the Treasury. All three batch datasets published with no row quarantined and no rule failing. Details under "The real-file run" |
 | Streaming | The stream path reads a replayed feed of sample events, not a live one |
 
 ## What it does for each contract
@@ -132,7 +132,26 @@ Done for the sample on 31 December 2026, in Free Edition:
 3. Run the `onboarding_setup` job, then `onboarding_daily`.
 4. The last task prints a plain-text report. It matched `python scripts/run_local.py` line for line: the same rows in bronze, quarantined and published for all four datasets, the same nine rule failures, the same schema change, and the same 43 versions of 41 tickers. The Databricks output is in [docs/runs](docs/runs).
 
-Real files go in a second catalog, `onboarding`, with `data` set to `real`. That run is still to do.
+Real files go in a second catalog, `onboarding`, with `data` set to `real`.
+
+## The real-file run
+
+31 December 2026, Databricks Free Edition, `onboarding_daily` with `catalog` = `onboarding` and `data` = `real`. The three contracts were used exactly as written before any real file had been seen.
+
+| Dataset | Files | Records in | Quarantined | Published |
+|---|---|---|---|---|
+| `edgar_daily_index` | 20 daily indexes, 1 to 30 December 2026 | 88,089 | 0 | 86,793 filings |
+| `sec_company_tickers` | 1 snapshot, 31 December 2026 | 9,390 | 0 | 9,390 tickers, all current |
+| `treasury_yield_curve` | 1 file, all of 2026 | 250 | 0 | 250 days |
+| `edgar_filing_events` | none: no live feed is connected | 0 | | reported as empty |
+
+No rule failed on any of the 97,729 records, and no schema change was seen. All three datasets were fresh.
+
+The filing index published 1,296 fewer rows than it read. `append` keeps each distinct row once, so those are lines that repeat another line exactly. Whether they repeat within one day's file or across days has not been checked yet.
+
+With one ticker snapshot there is no history yet: every record has a single version. A second day's file would start it.
+
+The report is in [docs/runs](docs/runs).
 
 ## Limits
 
@@ -143,4 +162,4 @@ Real files go in a second catalog, `onboarding`, with `data` set to `real`. That
 
 ## How it was built
 
-I planned this project with an AI coding assistant (Claude) and approved the design. The platform code, the sample data generator and the tests were written by the assistant. On 31 December 2026 I set it up in Databricks, deployed the jobs and ran them on the sample, and sent back the report, which the assistant compared with its local run. Loading real files is still to do.
+I planned this project with an AI coding assistant (Claude) and approved the design. The platform code, the sample data generator and the tests were written by the assistant. On 31 December 2026 I set it up in Databricks, deployed the jobs, ran them on the sample, downloaded the real files, loaded them and ran again, and sent back both reports. The assistant compared the sample report with its local run and wrote up the real one.
