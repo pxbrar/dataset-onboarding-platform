@@ -1,0 +1,20 @@
+dataset: edgar_filing_events
+version: 1
+description: Filings as they are announced, one event each, read as a stream. A later event for the same filing replaces the earlier one.
+publisher: U.S. Securities and Exchange Commission (the sample is a replay, not a live feed)
+licence: Public domain (U.S. government work)
+owner: Prabhdeep Brar
+update_frequency: continuous
+mode: stream
+source:
+  landing: edgar_filing_events
+  format: json               # one event per line, in small files that keep arriving
+columns:
+  - {name: accession_number, from: accession_number, type: string, required: true, pattern: '^\d{10}-\d{2}-\d{6}$', description: The SEC's identifier for one filing.}
+  - {name: cik, from: cik, type: long, required: true, description: SEC Central Index Key of the filer.}
+  - {name: company_name, from: company_name, type: string, required: true, description: Filer name.}
+  - {name: form_type, from: form_type, type: string, required: true, description: Form type.}
+  - {name: filed_at, from: filed_at, type: timestamp, required: true, description: When the SEC accepted the filing (UTC).}
+  - {name: url, from: url, type: string, description: Link to the filing.}
+keys: [accession_number]
+write: upsert

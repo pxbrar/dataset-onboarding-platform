@@ -1,0 +1,11 @@
+__pycache__/
+.pytest_cache/
+*.pyc
+# downloaded files and local runs never go in the repository
+landing/
+local_run/
+spark-warehouse/
+metastore_db/
+derby.log
+.databricks/
+.env

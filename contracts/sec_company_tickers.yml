@@ -1,0 +1,39 @@
+dataset: sec_company_tickers
+version: 1
+description: Every ticker the SEC lists, with the company's name and its SEC company number (CIK), and the dates each version of that record was current.
+publisher: U.S. Securities and Exchange Commission
+licence: Public domain (U.S. government work)
+owner: Prabhdeep Brar
+update_frequency: daily
+mode: batch
+source:
+  landing: sec_company_tickers
+  format: json_object_values          # one JSON object whose values are the records
+  # Each file is a full snapshot. Its date is in its name: company_tickers_2026-12-30.json
+  snapshot_date_from_file_name:
+    pattern: '(\d{4}-\d{2}-\d{2})'
+    format: yyyy-MM-dd
+columns:
+  - name: ticker
+    from: ticker
+    type: string
+    required: true
+    pattern: '^[A-Z0-9.\-]+$'
+    severity: warn
+    description: Exchange ticker symbol.
+  - name: cik
+    from: cik_str
+    type: long
+    required: true
+    min: 1
+    description: SEC Central Index Key, the number that identifies the company in every filing.
+  - name: company_name
+    from: title
+    type: string
+    required: true
+    description: Company name as the SEC records it.
+keys: [ticker]
+write: history
+freshness:
+  column: valid_from
+  max_age_days: 7

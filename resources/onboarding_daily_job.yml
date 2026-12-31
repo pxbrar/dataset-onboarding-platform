@@ -1,0 +1,31 @@
+# Batch datasets, then streams, then the catalog and its gate. The last task
+# fails when any dataset is held, so the run goes red and someone looks.
+resources:
+  jobs:
+    onboarding_daily:
+      name: onboarding_daily
+      description: Onboards every contract in contracts/, then reports and gates on the catalog.
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: data
+          default: ${var.data}
+      tasks:
+        - task_key: batch
+          notebook_task:
+            notebook_path: ../notebooks/01_onboard_batch.py
+        - task_key: stream
+          depends_on:
+            - task_key: batch
+          notebook_task:
+            notebook_path: ../notebooks/02_onboard_stream.py
+        - task_key: catalog
+          depends_on:
+            - task_key: stream
+          notebook_task:
+            notebook_path: ../notebooks/03_catalog.py
+      schedule:
+        # Every day at 07:00 Toronto time. Paused until real files are arriving on their own.
+        quartz_cron_expression: 0 0 7 * * ?
+        timezone_id: America/Toronto
+        pause_status: PAUSED

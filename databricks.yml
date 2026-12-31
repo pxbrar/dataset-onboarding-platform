@@ -1,0 +1,20 @@
+# Declarative Automation Bundle: the jobs, as code. Deploy from the workspace (Deploy on the Git folder)
+# or from a terminal with the Databricks CLI: databricks bundle deploy
+bundle:
+  name: dataset-onboarding-platform
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Unity Catalog catalog the jobs read and write
+    default: onboarding_sample
+  data:
+    description: sample (the invented files) or real (files you downloaded)
+    default: sample
+
+targets:
+  dev:
+    mode: development
+    default: true

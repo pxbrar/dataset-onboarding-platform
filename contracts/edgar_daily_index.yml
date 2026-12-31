@@ -1,0 +1,49 @@
+dataset: edgar_daily_index
+version: 1
+description: One row for every filing the SEC received, from EDGAR's daily index files.
+publisher: U.S. Securities and Exchange Commission
+licence: Public domain (U.S. government work)
+owner: Prabhdeep Brar
+update_frequency: daily
+mode: batch
+source:
+  landing: edgar_daily_index
+  format: text
+  delimiter: '\|'
+  fields: [cik, company_name, form_type, date_filed, file_name]
+  # The files open with a few lines of description and a header. Data lines start with a company number.
+  keep_lines_matching: '^\d+\|'
+columns:
+  - name: cik
+    from: cik
+    type: long
+    required: true
+    description: SEC Central Index Key of the filer.
+  - name: company_name
+    from: company_name
+    type: string
+    required: true
+    description: Filer name as it appears in the index.
+  - name: form_type
+    from: form_type
+    type: string
+    required: true
+    description: Form type, for example 10-K, 10-Q, 8-K or 4.
+  - name: date_filed
+    from: date_filed
+    type: date
+    format: yyyyMMdd
+    required: true
+    description: The day the SEC received the filing.
+  - name: file_name
+    from: file_name
+    type: string
+    required: true
+    pattern: '^edgar/data/\d+/.+\.txt$'
+    severity: warn
+    description: Path of the filing on sec.gov, under https://www.sec.gov/Archives/.
+keys: [cik, form_type, file_name]
+write: append
+freshness:
+  column: date_filed
+  max_age_days: 5

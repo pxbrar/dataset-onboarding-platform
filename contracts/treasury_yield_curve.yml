@@ -1,0 +1,40 @@
+dataset: treasury_yield_curve
+version: 2
+description: U.S. Treasury daily par yield curve rates, one row per business day, in percent.
+publisher: U.S. Department of the Treasury
+licence: Public domain (U.S. government work)
+owner: Prabhdeep Brar
+update_frequency: daily
+mode: batch
+source:
+  landing: treasury_yield_curve
+  format: csv
+nulls: ["", "N/A"]
+columns:
+  - {name: curve_date, from: Date, type: date, format: MM/dd/yyyy, required: true, description: Business day the rates are for.}
+  - {name: yield_1m, from: 1 Mo, type: double, min: -5, max: 30, description: 1-month par yield.}
+  # Added in version 2, when the publisher began sending it. Older files do not have it.
+  - {name: yield_6w, from: 1.5 Month, type: double, min: -5, max: 30, description: 6-week par yield. Empty before the publisher introduced it.}
+  - {name: yield_2m, from: 2 Mo, type: double, min: -5, max: 30, description: 2-month par yield.}
+  - {name: yield_3m, from: 3 Mo, type: double, min: -5, max: 30, description: 3-month par yield.}
+  - {name: yield_4m, from: 4 Mo, type: double, min: -5, max: 30, description: 4-month par yield.}
+  - {name: yield_6m, from: 6 Mo, type: double, min: -5, max: 30, description: 6-month par yield.}
+  - {name: yield_1y, from: 1 Yr, type: double, min: -5, max: 30, description: 1-year par yield.}
+  - {name: yield_2y, from: 2 Yr, type: double, min: -5, max: 30, description: 2-year par yield.}
+  - {name: yield_3y, from: 3 Yr, type: double, min: -5, max: 30, description: 3-year par yield.}
+  - {name: yield_5y, from: 5 Yr, type: double, min: -5, max: 30, description: 5-year par yield.}
+  - {name: yield_7y, from: 7 Yr, type: double, min: -5, max: 30, description: 7-year par yield.}
+  - {name: yield_10y, from: 10 Yr, type: double, required: true, min: -5, max: 30, description: 10-year par yield.}
+  - {name: yield_20y, from: 20 Yr, type: double, min: -5, max: 30, description: 20-year par yield.}
+  - {name: yield_30y, from: 30 Yr, type: double, min: -5, max: 30, description: 30-year par yield.}
+keys: [curve_date]
+write: upsert
+quality:
+  max_quarantine_share: 0.05   # about 250 rows a year, so the default 1% would hold the table for three bad rows
+rules:
+  - name: weekday_only
+    condition: "dayofweek(curve_date) BETWEEN 2 AND 6"
+    severity: warn
+freshness:
+  column: curve_date
+  max_age_days: 7

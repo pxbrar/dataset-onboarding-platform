@@ -1,0 +1,15 @@
+# Run once for each catalog, before the first onboarding_daily run. Safe to run again.
+resources:
+  jobs:
+    onboarding_setup:
+      name: onboarding_setup
+      description: Creates the schemas, the landing volumes and one folder per contract. For the sample it also writes the files.
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: data
+          default: ${var.data}
+      tasks:
+        - task_key: setup
+          notebook_task:
+            notebook_path: ../notebooks/00_setup.py
