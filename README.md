@@ -147,7 +147,7 @@ Real files go in a second catalog, `onboarding`, with `data` set to `real`.
 
 No rule failed on any of the 97,729 records, and no schema change was seen. All three datasets were fresh.
 
-The filing index published 1,296 fewer rows than it read. `append` keeps each distinct row once, so those are lines that repeat another line exactly. Whether they repeat within one day's file or across days has not been checked yet.
+The filing index published 1,296 fewer rows than it read. `append` keeps each distinct row once, so those are lines that repeat another line exactly. I checked the downloaded files directly with `sort` and `uniq`, outside the platform: 88,089 data lines and 86,793 distinct ones, the same two numbers. At least 1,241 of the repeats sit inside a single day's file. The most repeated lines appear three times and are all ABS-15G filings. The check did not separate the remaining 55 into third copies within a file and repeats across days.
 
 With one ticker snapshot there is no history yet: every record has a single version. A second day's file would start it.
 
